@@ -1,5 +1,5 @@
 {
-  "total_tools": 34,
+  "total_tools": 47,
   "tools": [
     {
       "name": "arxiv_search",
@@ -90,6 +90,91 @@
       "env_vars": [
         "BRAVE_SEARCH_API_KEY"
       ]
+    },
+    {
+      "name": "chromadb_vector_query",
+      "display_name": "ChromaDB Vector Store Query",
+      "description": "Runs read-only semantic similarity searches against a local persistent ChromaDB vector database. Accepts either natural-language text or a pre-computed embedding vector, supports metadata and document-content filters, and returns ranked matches with documents, metadata, raw distances and a normalised similarity score where higher is better.",
+      "category": "Database",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Ammar Khan",
+        "github": "ammarhere02"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Natural-language search text, embedded using the collection's own embedding function"
+          },
+          "collection": {
+            "type": "string",
+            "description": "Name of the Chroma collection to search"
+          },
+          "db_path": {
+            "type": "string",
+            "description": "Path to the persistent Chroma database directory",
+            "default": "./chroma_db"
+          },
+          "n_results": {
+            "type": "integer",
+            "description": "Number of matches to return (1-100)",
+            "default": 5
+          },
+          "query_embedding": {
+            "type": "array",
+            "description": "Pre-computed embedding vector. Use instead of 'query' when embeddings are generated externally; avoids loading an embedding model",
+            "items": {
+              "type": "number"
+            }
+          },
+          "where": {
+            "type": "object",
+            "description": "Metadata filter, e.g. {\"source\": \"docs\"}"
+          },
+          "where_document": {
+            "type": "object",
+            "description": "Document content filter, e.g. {\"$contains\": \"invoice\"}"
+          }
+        },
+        "required": [
+          "collection"
+        ]
+      },
+      "env_vars": []
+    },
+    {
+      "name": "crewai_wrapper_demo",
+      "display_name": "CrewAI Wrapper Demo",
+      "description": "Adapts any tool in this hub into a CrewAI tool automatically, generating a Pydantic args_schema from the tool's metadata.json and calling its run_tool(). Wraps a single tool or the entire catalogue, and reports what CrewAI tool a given hub tool would produce.",
+      "category": "Documentation",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Ammar Khan",
+        "github": "ammarhere02"
+      },
+      "version": "1.0.0",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "tool_name": {
+            "type": "string",
+            "description": "Folder name of the hub tool to inspect, e.g. 'jwt_decoder'"
+          },
+          "tools_dir": {
+            "type": "string",
+            "description": "Path to the hub's tools directory",
+            "default": "tools"
+          }
+        },
+        "required": [
+          "tool_name"
+        ]
+      },
+      "env_vars": []
     },
     {
       "name": "crypto_price_checker",
@@ -187,6 +272,31 @@
       "env_vars": []
     },
     {
+      "name": "defillama_tvl_ts",
+      "display_name": "DefiLlama TVL & Yields Explorer (TypeScript)",
+      "description": "Fetches current total value locked, 24-hour change, chain distribution, and top yield pools for a DeFi protocol or chain using the free DefiLlama API.",
+      "category": "Finance",
+      "language": "typescript",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Mike",
+        "github": "mikemikimike"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Protocol slug or chain name, such as 'aave' or 'Ethereum'."
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "env_vars": []
+    },
+    {
       "name": "discord_webhook_announcer_ts",
       "display_name": "Discord Webhook Announcer (TypeScript)",
       "description": "Sends Discord notifications and rich embed announcements through a Discord webhook URL.",
@@ -228,6 +338,44 @@
           "webhookUrl",
           "message"
         ]
+      },
+      "env_vars": []
+    },
+    {
+      "name": "docker_container_status",
+      "display_name": "Docker Container Status Checker",
+      "description": "Queries the local Docker daemon and reports container status, healthcheck state, uptime, restart count, published ports and live resource statistics including CPU percentage, real memory usage, network and block I/O, and PID count. Read-only: never starts, stops or removes containers.",
+      "category": "Developer Tools",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Ammar Khan",
+        "github": "ammarhere02"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "container": {
+            "type": "string",
+            "description": "Name or ID of a single container to inspect. Omit to report all containers."
+          },
+          "all_containers": {
+            "type": "boolean",
+            "description": "Include stopped containers as well as running ones",
+            "default": false
+          },
+          "include_stats": {
+            "type": "boolean",
+            "description": "Collect CPU, memory, network and I/O statistics for running containers",
+            "default": true
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Maximum number of containers to report (1-200)",
+            "default": 25
+          }
+        },
+        "required": []
       },
       "env_vars": []
     },
@@ -310,6 +458,119 @@
         "GOOGLE_CLOUD_PROJECT",
         "GOOGLE_CLOUD_LOCATION"
       ]
+    },
+    {
+      "name": "github_avatar_frame",
+      "display_name": "GitHub Avatar Frame Generator",
+      "description": "Generates a framed GitHub avatar through the public GitHub Avatar Frame API and returns generated, source-avatar, profile, catalog, API, and repository URLs plus base64 image data.",
+      "category": "Utilities",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Ashmeet",
+        "github": "ashmeet07"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "username": {
+            "type": "string",
+            "description": "GitHub username whose avatar will be framed."
+          },
+          "theme": {
+            "type": "string",
+            "description": "Frame theme. The current names are loaded from the upstream public/frames directory.",
+            "default": "base"
+          },
+          "size": {
+            "type": "integer",
+            "description": "Image size in pixels (64-1024).",
+            "default": 256
+          },
+          "canvas": {
+            "type": "string",
+            "description": "Canvas background.",
+            "enum": [
+              "light",
+              "dark",
+              "transparent"
+            ],
+            "default": "light"
+          },
+          "shape": {
+            "type": "string",
+            "description": "Avatar shape.",
+            "enum": [
+              "circle",
+              "rounded",
+              "rect"
+            ],
+            "default": "circle"
+          },
+          "radius": {
+            "type": "integer",
+            "description": "Corner radius for rounded or rectangular avatars.",
+            "default": 25
+          },
+          "output_format": {
+            "type": "string",
+            "description": "Returned image format.",
+            "enum": [
+              "png",
+              "jpg",
+              "svg"
+            ],
+            "default": "png"
+          },
+          "text": {
+            "type": "string",
+            "description": "Optional text overlay."
+          },
+          "text_color": {
+            "type": "string",
+            "description": "Text color in hexadecimal notation.",
+            "default": "#ffffff"
+          },
+          "text_size": {
+            "type": "integer",
+            "description": "Text size in pixels (8-100).",
+            "default": 20
+          },
+          "text_position": {
+            "type": "string",
+            "description": "Text overlay position.",
+            "enum": [
+              "top",
+              "bottom",
+              "center"
+            ],
+            "default": "bottom"
+          },
+          "emojis": {
+            "type": "string",
+            "description": "Optional comma-separated emoji overlays."
+          },
+          "emoji_size": {
+            "type": "integer",
+            "description": "Emoji size in pixels (16-120).",
+            "default": 40
+          },
+          "emoji_position": {
+            "type": "string",
+            "description": "Emoji overlay position.",
+            "enum": [
+              "top",
+              "bottom",
+              "corners"
+            ],
+            "default": "top"
+          }
+        },
+        "required": [
+          "username"
+        ]
+      },
+      "env_vars": []
     },
     {
       "name": "github_issue_pr_manager",
@@ -597,6 +858,48 @@
       ]
     },
     {
+      "name": "github_repo_stats_ts",
+      "display_name": "GitHub Repository Stats & Releases (TypeScript)",
+      "description": "Fetches public GitHub repository statistics (stars, forks, watchers, open issues, license, topics, last push) together with recent release history including tags, publish dates, asset counts and total download counts. Uses the public GitHub REST API, no API key required (an optional GITHUB_TOKEN raises the rate limit from 60 to 5,000 requests/hour). TypeScript implementation.",
+      "category": "Developer Tools",
+      "language": "typescript",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Ammar Khan",
+        "github": "ammarhere02"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "string",
+            "description": "Repository in 'owner/repo' format, e.g. 'tarunjandra/agent-tools-mcp-hub'. A full GitHub URL is also accepted."
+          },
+          "action": {
+            "type": "string",
+            "description": "Which data to return: 'stats' for repository metrics, 'releases' for release history, 'all' for both",
+            "enum": [
+              "stats",
+              "releases",
+              "all"
+            ],
+            "default": "all"
+          },
+          "limit": {
+            "type": "integer",
+            "description": "Number of releases to return (1-30, default 5)",
+            "default": 5
+          }
+        },
+        "required": [
+          "repo"
+        ]
+      },
+      "env_vars": [
+        "GITHUB_TOKEN"
+      ]
+    },
+    {
       "name": "google_custom_search",
       "display_name": "Google Custom Search",
       "description": "Searches the web via Google's Custom Search JSON API and returns the top matching links with titles and snippets.",
@@ -797,6 +1100,141 @@
       }
     },
     {
+      "name": "notion_block_appender",
+      "display_name": "Notion Page & Database Block Appender",
+      "description": "Append structured content blocks \u2014 headings, bulleted/numbered lists, code blocks, paragraphs, quotes, to-dos and dividers \u2014 to a Notion page or block using the Notion REST API. Handles Notion's 100-children-per-request and 2000-character rich-text limits automatically, and validates all blocks before making any request.",
+      "category": "productivity",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Dobrivoje",
+        "github": "dobrivoje0101"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "page_id": {
+            "type": "string",
+            "description": "The Notion page or block ID to append children to"
+          },
+          "blocks": {
+            "type": "array",
+            "description": "List of block specs to append. Each is an object with a 'type' and 'text' (plus type-specific fields).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "description": "Block type: heading, bullet, numbered, paragraph, quote, code, todo, or divider"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "Text content of the block"
+                },
+                "level": {
+                  "type": "integer",
+                  "description": "Heading level 1, 2 or 3 (for type=heading)"
+                },
+                "language": {
+                  "type": "string",
+                  "description": "Code language (for type=code), e.g. 'python'"
+                },
+                "checked": {
+                  "type": "boolean",
+                  "description": "Checked state (for type=todo)"
+                }
+              },
+              "required": [
+                "type"
+              ]
+            }
+          },
+          "token": {
+            "type": "string",
+            "description": "Notion integration token. Falls back to NOTION_API_KEY or NOTION_TOKEN env vars"
+          },
+          "notion_version": {
+            "type": "string",
+            "description": "Notion-Version header value (default: 2022-06-28)"
+          }
+        },
+        "required": [
+          "page_id",
+          "blocks"
+        ]
+      },
+      "returns": {
+        "type": "object",
+        "description": "Result containing status, page_id, appended_count, batches, and block_ids on success, or an error message"
+      },
+      "env_vars": [
+        "NOTION_API_KEY",
+        "NOTION_TOKEN"
+      ]
+    },
+    {
+      "name": "notion_tool",
+      "display_name": "Notion Tool",
+      "description": "A tool for interacting with Notion API.",
+      "category": "Utilities",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Shlok Bajpai",
+        "github": "shlokbajpai"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "create_page",
+              "append_blocks"
+            ],
+            "description": "The Notion operation to perform"
+          },
+          "database_id": {
+            "type": "string",
+            "description": "Database ID for create_page"
+          },
+          "title": {
+            "type": "string",
+            "description": "New page title for create_page"
+          },
+          "page_id": {
+            "type": "string",
+            "description": "Existing page ID for append_blocks"
+          },
+          "texts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Text items to append"
+          },
+          "bullets": {
+            "type": "boolean",
+            "description": "Append text as bulleted list items"
+          },
+          "properties": {
+            "type": "object",
+            "description": "Optional Notion page properties"
+          },
+          "blocks": {
+            "type": "array",
+            "description": "Optional pre-built Notion blocks for a new page"
+          }
+        },
+        "required": [
+          "action"
+        ]
+      },
+      "env_vars": [
+        "NOTION_TOKEN"
+      ]
+    },
+    {
       "name": "open_meteo_weather",
       "display_name": "Open-Meteo Weather",
       "description": "Fetches current weather and a 7-day forecast for any city using the free, zero-auth Open-Meteo API.",
@@ -850,6 +1288,60 @@
         ]
       },
       "env_vars": []
+    },
+    {
+      "name": "postgres_query_runner",
+      "display_name": "PostgreSQL Read-Only Query Tool",
+      "description": "Execute parameterized, read-only SQL queries against a PostgreSQL database using psycopg2, with query validation, session-level read-only enforcement, and structured tabular results.",
+      "category": "database",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "Dobrivoje",
+        "github": "dobrivoje0101"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "SQL query to execute. Must start with SELECT, WITH, EXPLAIN, SHOW, or TABLE"
+          },
+          "params": {
+            "type": "array",
+            "description": "Optional list of positional parameters for parameterized SQL execution",
+            "items": {}
+          },
+          "connection_string": {
+            "type": "string",
+            "description": "Optional PostgreSQL DSN/connection string. Falls back to POSTGRES_DSN, DATABASE_URL, or POSTGRES_HOST/PORT/DB/USER/PASSWORD environment variables"
+          },
+          "max_rows": {
+            "type": "integer",
+            "description": "Maximum number of rows to return (default: 100)"
+          },
+          "statement_timeout_ms": {
+            "type": "integer",
+            "description": "Server-side statement timeout in milliseconds (default: 5000)"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "returns": {
+        "type": "object",
+        "description": "Query execution result containing columns, rows as key-value objects, row_count, execution_time_ms, and status"
+      },
+      "env_vars": [
+        "POSTGRES_DSN",
+        "DATABASE_URL",
+        "POSTGRES_HOST",
+        "POSTGRES_PORT",
+        "POSTGRES_DB",
+        "POSTGRES_USER",
+        "POSTGRES_PASSWORD"
+      ]
     },
     {
       "name": "public_holiday_lookup",
@@ -923,6 +1415,54 @@
       "env_vars": []
     },
     {
+      "name": "redis_key_value_store",
+      "display_name": "Redis Key-Value Store",
+      "description": "Get and set cached values in a Redis instance with optional TTL expiration.",
+      "category": "Database",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "ImpactEngineer87",
+        "github": "ImpactEngineer87"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Redis key"
+          },
+          "action": {
+            "type": "string",
+            "description": "Redis operation to perform: get or set",
+            "enum": [
+              "get",
+              "set"
+            ],
+            "default": "get"
+          },
+          "value": {
+            "type": "string",
+            "description": "Value to store when action is set"
+          },
+          "ttl": {
+            "type": "integer",
+            "description": "Optional expiration time in seconds when action is set"
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "env_vars": [
+        "REDIS_HOST",
+        "REDIS_PORT",
+        "REDIS_PASSWORD",
+        "REDIS_DB",
+        "REDIS_SSL"
+      ]
+    },
+    {
       "name": "rss_feed_reader",
       "display_name": "RSS / Atom Feed Reader",
       "description": "Parses any RSS or Atom feed URL and returns the latest articles with titles, links, summaries, and publish dates. No API key required.",
@@ -951,6 +1491,49 @@
         ]
       },
       "env_vars": []
+    },
+    {
+      "name": "sendgrid_email_dispatcher",
+      "display_name": "SendGrid Email Dispatcher",
+      "description": "Send plain-text or HTML emails to recipients using the SendGrid API.",
+      "category": "Communication",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "ImpactEngineer87",
+        "github": "ImpactEngineer87"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Plain-text or HTML email body content"
+          },
+          "to_email": {
+            "type": "string",
+            "description": "Recipient email address"
+          },
+          "subject": {
+            "type": "string",
+            "description": "Email subject"
+          },
+          "html": {
+            "type": "boolean",
+            "description": "Send the body as HTML when true; plain text when false",
+            "default": false
+          }
+        },
+        "required": [
+          "query",
+          "to_email",
+          "subject"
+        ]
+      },
+      "env_vars": [
+        "SENDGRID_API_KEY",
+        "SENDGRID_FROM_EMAIL"
+      ]
     },
     {
       "name": "slack_notifier",
@@ -1234,6 +1817,44 @@
       ]
     },
     {
+      "name": "trello_card_creator",
+      "display_name": "Trello Card Creator",
+      "description": "Create task cards in specified Trello lists using the Trello REST API.",
+      "category": "Developer Tools",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "ImpactEngineer87",
+        "github": "ImpactEngineer87"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "Title or name of the Trello card"
+          },
+          "list_id": {
+            "type": "string",
+            "description": "ID of the Trello list where the card should be created"
+          },
+          "description": {
+            "type": "string",
+            "description": "Optional description for the Trello card",
+            "default": ""
+          }
+        },
+        "required": [
+          "query",
+          "list_id"
+        ]
+      },
+      "env_vars": [
+        "TRELLO_API_KEY",
+        "TRELLO_TOKEN"
+      ]
+    },
+    {
       "name": "twilio_sms_alert",
       "display_name": "Twilio SMS Alert",
       "description": "Sends critical SMS alert notifications via the Twilio Programmable Messaging API for agent workflows.",
@@ -1332,6 +1953,42 @@
         },
         "required": [
           "query"
+        ]
+      },
+      "env_vars": []
+    },
+    {
+      "name": "world_bank_indicators",
+      "display_name": "World Bank Global Economic Indicators",
+      "description": "Queries the World Bank Open Data API to fetch macroeconomic indicators such as GDP growth, inflation, and population for any country.",
+      "category": "Finance & Economics",
+      "language": "python",
+      "mcp_compatible": true,
+      "author": {
+        "name": "HackerTrinity",
+        "github": "HackerTrinity"
+      },
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "country": {
+            "type": "string",
+            "description": "ISO2 or ISO3 country code (e.g., US, IN, GB, DE)",
+            "default": "US"
+          },
+          "indicator": {
+            "type": "string",
+            "description": "World Bank indicator code or alias (e.g., NY.GDP.MKTP.KD.ZG for GDP growth, FP.CPI.TOTL.ZG for inflation, SP.POP.TOTL for population)",
+            "default": "NY.GDP.MKTP.KD.ZG"
+          },
+          "years": {
+            "type": "integer",
+            "description": "Number of recent annual observations to return (default 5)",
+            "default": 5
+          }
+        },
+        "required": [
+          "country"
         ]
       },
       "env_vars": []
